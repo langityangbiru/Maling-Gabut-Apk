@@ -1,0 +1,29 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak proyek
+        run: |
+          unzip -q maling-gabut-apk.zip
+          [ -f icon.png ] && cp icon.png maling-gabut-apk/icon.png || true
+      - name: Aset offline dan ikon
+        run: |
+          cd maling-gabut-apk
+          python3 scripts/fetch_offline_assets.py
+          pip install pillow
+          python3 scripts/make_icons.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - run: gradle -p maling-gabut-apk assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MalingGabut-APK
+          path: maling-gabut-apk/app/build/outputs/apk/debug/app-debug.apk
