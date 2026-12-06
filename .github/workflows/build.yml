@@ -8,6 +8,7 @@ jobs:
       - name: Ekstrak proyek
         run: |
           unzip -q maling-gabut-apk.zip
+          sed -i 's/sensorLandscape/portrait/' maling-gabut-apk/app/src/main/AndroidManifest.xml
           [ -f icon.png ] && cp icon.png maling-gabut-apk/icon.png || true
       - name: Aset offline dan ikon
         run: |
